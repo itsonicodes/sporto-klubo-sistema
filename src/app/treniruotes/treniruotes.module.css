@@ -22,3 +22,40 @@
 .trainer { display: inline-flex; align-items: center; gap: 0.5rem; color: #b8c2cf; }
 .avatar { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #313d53; font-size: 0.68rem; font-weight: 800; color: #e0e8ff; }
 .detail { color: #a3ef39; font-weight: 700; }
+/* Database training management */
+.toolbar { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+.primaryButton, .cancelButton, .secondaryButton { padding: .8rem 1rem; border-radius: .45rem; border: 1px solid transparent; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.primaryButton { background: #a3ef39; color: #172500; }
+.primaryButton:hover:not(:disabled) { background: #b8f763; }
+.primaryButton:disabled, .cancelButton:disabled, .secondaryButton:disabled { opacity: .5; cursor: not-allowed; }
+.form { padding: 1.5rem; background: #171f31; border-radius: .8rem; margin-bottom: 2rem; }
+.form h2 { margin: 0 0 1.25rem; font-size: 1.35rem; }
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.formGrid label { display: grid; gap: .45rem; color: #e0e8ff; font-size: .9rem; }
+.formGrid input, .formGrid select, .formGrid textarea { width: 100%; box-sizing: border-box; border: 1px solid #3b465b; border-radius: .45rem; background: #0e1728; color: #e0e8ff; font: inherit; padding: .7rem .8rem; color-scheme: dark; }
+.formGrid textarea { resize: vertical; }
+.formGrid input:focus, .formGrid select:focus, .formGrid textarea:focus { outline: 2px solid #a3ef39; outline-offset: 1px; }
+.fullWidth { grid-column: 1 / -1; }
+.listTitle { font-size: 1.45rem; margin-bottom: 1rem; }
+.empty { background: #171f31; color: #b8c2cf; padding: 1.25rem; border-radius: .8rem; }
+.error, .success { padding: .8rem 1rem; margin-bottom: 1rem; border-radius: .45rem; }
+.error { background: #42252c; color: #ffc0c7; }
+.success { background: #23351c; color: #c1fa83; }
+.cardTags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .85rem; }
+.tag, .cancelledTag { border-radius: .35rem; padding: .25rem .5rem; font-size: .75rem; font-weight: 700; }
+.tag { background: #313d53; color: #e0e8ff; }
+.cancelledTag { background: #42252c; color: #ffc0c7; }
+.cancelledCard { border: 1px solid #81515b; }
+.details { display: grid; gap: .5rem; margin: 1rem 0 0; font-size: .85rem; }
+.details div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.details dt { color: #b8c2cf; }
+.details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.cancelButton { background: #42252c; color: #ffc0c7; border-color: #81515b; margin-top: 1rem; }
+.cancelButton:hover:not(:disabled) { background: #63313a; }
+.secondaryButton { background: #313d53; color: #e0e8ff; }
+.confirmBox { margin-top: 1rem; font-size: .85rem; color: #e0e8ff; }
+.confirmActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.confirmActions .cancelButton { margin-top: 0; }
+.demoSection { margin-top: 3rem; }
+.demoSection > h2 { margin-bottom: .5rem; }
+@media (max-width: 600px) { .formGrid { grid-template-columns: 1fr; } .toolbar { justify-content: flex-start; } }

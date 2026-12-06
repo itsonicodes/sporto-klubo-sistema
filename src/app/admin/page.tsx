@@ -1,3 +1,4 @@
+import LogoutButton from "../dashboard/LogoutButton";
 import Link from "next/link";
 import styles from "./page.module.css";
 

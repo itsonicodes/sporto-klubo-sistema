@@ -280,3 +280,4 @@ a.card:hover { background: #202b40; }
   .headerActions { margin-left: 0; }
   .grid { grid-template-columns: 1fr; }
 }
+button.profile { border: 0; color: inherit; font-family: inherit; cursor: pointer; }

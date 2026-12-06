@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import login from "../login/login.module.css";
 import styles from "./register.module.css";
@@ -48,7 +49,10 @@ function PasswordField({ name, label }: { name: string; label: string }) {
 export default function RegisterPage() {
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     
@@ -58,7 +62,17 @@ export default function RegisterPage() {
       return;
     }
 
-    setMessage("Registracija sėkminga.");
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)),
+      });
+      const result = await response.json();
+      if (!response.ok) { setMessage(result.error); return; }
+      router.replace("/login");
+    } catch { setMessage("Nepavyko susisiekti su serveriu."); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -113,8 +127,8 @@ export default function RegisterPage() {
             <PasswordField name="password" label="Slaptažodis" />
             <PasswordField name="confirmPassword" label="Pakartokite slaptažodį" />
 
-            <button className={styles.submit} type="submit">
-              Registruotis <span aria-hidden="true">→</span>
+            <button className={styles.submit} type="submit" disabled={busy}>
+              {busy ? "Registruojama..." : "Registruotis"} <span aria-hidden="true">→</span>
             </button>
 
             {message && <p className={styles.message} role="status">{message}</p>}

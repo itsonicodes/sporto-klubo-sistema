@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { getUser, ROLE } from "@/lib/auth";
+import LogoutButton from "./LogoutButton";
 import Link from "next/link";
 import styles from "./dashboard.module.css";
 
@@ -71,7 +74,9 @@ const equipment = [
   },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getUser();
+  if (!user) redirect("/login");
   return (
     <div className={styles.page} id="pradzia">
       <header className={styles.header}>
@@ -85,12 +90,12 @@ export default function DashboardPage() {
             <a href="/treniruotes">Treniruotės</a>
             <a href="/narystes">Narystės</a>
             <a href="/tvarkarastis">Tvarkaraštis</a>
-            <a href="/admin">Admin</a>
+            {user.role === ROLE.admin && <Link href="/admin">Admin</Link>}
 
           </nav>
 
           <div className={styles.headerActions}>
-            <Link className={styles.profile} href="/login">Atsijungti</Link>
+            <LogoutButton className={styles.profile} />
             <Link className={styles.profile} href="/profile">Profilis</Link>
           </div>
         </div>

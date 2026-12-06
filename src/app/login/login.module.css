@@ -242,3 +242,10 @@
     padding-block: 2.25rem;
   }
 }
+.demo { margin-top: 1.25rem; padding: 1rem; border: 1px solid #91d41455; border-radius: .65rem; background: #91d4140a; }
+.demo h2 { font-size: 1rem; margin: 0 0 .4rem; color: var(--accent); }
+.demo p { font-size: .8rem; color: var(--muted); margin: 0 0 .6rem; }
+.demoAccount { display: grid; gap: .2rem; padding: .5rem 0; font-size: .8rem; overflow-wrap: anywhere; }
+.demoAccount + .demoAccount { border-top: 1px solid #91d41433; }
+.demoAccount code { font-size: .8rem; }
+.submit:disabled { opacity: .65; cursor: wait; }
