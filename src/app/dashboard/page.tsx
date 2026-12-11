@@ -87,9 +87,9 @@ export default async function DashboardPage() {
 
           <nav className={styles.nav} aria-label="Pagrindinė navigacija">
             <a className={styles.active} href="#pradzia">Pagrindinis</a>
-            <a href="/treniruotes">Treniruotės</a>
-            <a href="/narystes">Narystės</a>
-            <a href="/tvarkarastis">Tvarkaraštis</a>
+            <Link href="/treniruotes">Treniruotės</Link>
+            <Link href="/narystes">Narystės</Link>
+            <Link href="/tvarkarastis">Tvarkaraštis</Link>
             {user.role === ROLE.admin && <Link href="/admin">Admin</Link>}
 
           </nav>
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
             </div>
             <div className={styles.bannerActions}>
               <Link className={styles.button} href="/narystes">Pasirinkti narystę</Link>
-              <a className={styles.secondaryButton} href="/tvarkarastis">Sukurti tvarkarastį pagal anketą</a>
+              <Link className={styles.secondaryButton} href="/tvarkarastis">Sukurti tvarkarastį pagal anketą</Link>
             </div>
           </div>
         </section>

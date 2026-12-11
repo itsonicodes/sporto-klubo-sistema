@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { normalizePhone } from './phone';
 
 export const errorResponse = (error: string, status = 400) => NextResponse.json({ error }, { status });
 export function isDuplicate(error: unknown) {
@@ -6,7 +7,7 @@ export function isDuplicate(error: unknown) {
 }
 export function parseProfile(body: Record<string, unknown>) {
   const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
-  const firstName = text(body.firstName), lastName = text(body.lastName), email = text(body.email).toLowerCase(), phone = text(body.phone), birthDate = text(body.birthDate);
+  const firstName = text(body.firstName), lastName = text(body.lastName), email = text(body.email).toLowerCase(), phone = normalizePhone(text(body.phone)), birthDate = text(body.birthDate);
   const date = new Date(`${birthDate}T00:00:00Z`);
   if (!firstName || !lastName || !phone || [firstName, lastName, email, phone].some(value => value.length > 255) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[0-9+()\s-]{5,30}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== birthDate || birthDate < '1900-01-01' || date > new Date()) return null;
   return { firstName, lastName, email, phone, birthDate };

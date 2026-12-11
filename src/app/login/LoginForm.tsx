@@ -6,7 +6,7 @@ import Link from "next/link";
 import styles from "./login.module.css";
 import { useRouter } from "next/navigation";
 
-export default function LoginForm({ accounts }: { accounts: readonly { role: string; email: string; password: string }[] }) {
+export default function LoginForm({ accounts }: { accounts: readonly { role: string; email: string; password: string; verificationCode: string }[] }) {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -24,7 +24,7 @@ export default function LoginForm({ accounts }: { accounts: readonly { role: str
       });
       const result = await response.json();
       if (!response.ok) { setMessage(result.error); return; }
-      router.replace(result.role === 2 ? "/admin" : "/dashboard");
+      router.replace("/verify");
       router.refresh();
     } catch { setMessage("Nepavyko susisiekti su serveriu."); }
     finally { setBusy(false); }
@@ -124,6 +124,7 @@ export default function LoginForm({ accounts }: { accounts: readonly { role: str
               <strong>{account.role}</strong>
               <span>El. paštas: <code>{account.email}</code></span>
               <span>Slaptažodis: <code>{account.password}</code></span>
+              <span>2FA kodas: <code>{account.verificationCode}</code></span>
             </div>)}
           </aside>}
           <p className={styles.register}>

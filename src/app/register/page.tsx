@@ -98,7 +98,7 @@ export default function RegisterPage() {
         <div className={styles.content}>
           <h1 id="register-title">Registracija</h1>
           <p className={styles.intro}>
-            Susikurkite naują paskyrą ir pradėkite treniruotes.
+            Susikurkite naują paskyrą ir pradėkite treniruotes. Prisijungimui reikės SMS kodo, todėl įveskite savo telefono numerį (pvz., +370 600 00000).
           </p>
 
           <form

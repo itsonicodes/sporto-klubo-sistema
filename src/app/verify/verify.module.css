@@ -185,6 +185,9 @@
   cursor: pointer;
 }
 
+.resend button:disabled { opacity: 0.5; cursor: default; }
+.notice a { color: var(--accent); }
+
 .confirm {
   width: 100%;
   min-height: 2.8rem;

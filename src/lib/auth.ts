@@ -2,6 +2,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
 import type { RowDataPacket } from 'mysql2';
+import type { PoolConnection } from 'mysql2/promise';
 import pool from './db';
 import { demoEnabled, isDemoEmail } from './demo';
 
@@ -21,13 +22,13 @@ export async function verifyPassword(password: string, stored: string) {
   return timingSafeEqual(candidate, Buffer.from(hash, 'hex'));
 }
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
-export async function createSession(userId: number) {
+export async function createSession(userId: number, executor: Pick<PoolConnection, 'execute'> = pool) {
   const jar = await cookies();
   const previous = jar.get(COOKIE)?.value;
   const token = randomBytes(32).toString('hex');
-  if (previous) await pool.execute('DELETE FROM Auth_sessions WHERE token_hash = ?', [tokenHash(previous)]);
-  await pool.execute('DELETE FROM Auth_sessions WHERE expires_at <= UTC_TIMESTAMP()');
-  await pool.execute('INSERT INTO Auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))', [tokenHash(token), userId]);
+  if (previous) await executor.execute('DELETE FROM Auth_sessions WHERE token_hash = ?', [tokenHash(previous)]);
+  await executor.execute('DELETE FROM Auth_sessions WHERE expires_at <= UTC_TIMESTAMP()');
+  await executor.execute('INSERT INTO Auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))', [tokenHash(token), userId]);
   jar.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: MAX_AGE });
 }
 export interface User extends RowDataPacket {
