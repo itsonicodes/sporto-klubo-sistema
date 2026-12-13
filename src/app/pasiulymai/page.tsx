@@ -1,51 +1,19 @@
 
 import Link from "next/link";
 import styles from "./page.module.css";
+import { getUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { getUserRecommendations } from "@/lib/recommendation-controller";
 
-const offers = [
-  {
-    category: "JĖGA",
-    title: "Jėgos treniruočių programa",
-    description: "Individuali programa, skirta raumenų masei ir jėgai didinti.",
-    trainer: "Mantas K.",
-    duration: "60 min.",
-    price: "15 €",
-    oldPrice: "20 €",
-    badge: "−25%",
-  },
-  {
-    category: "IŠTVERMĖ",
-    title: "HYROX treniruotė",
-    description: "Jėgos ir ištvermės pratimų derinys, padedantis pagerinti fizinę formą.",
-    trainer: "Tomas V.",
-    duration: "50 min.",
-    price: "12 €",
-    oldPrice: "16 €",
-    badge: "−25%",
-  },
-  {
-    category: "FUNKCINĖ",
-    title: "Funkcinė treniruotė",
-    description: "Viso kūno treniruotė, lavinanti koordinaciją, jėgą ir mobilumą.",
-    trainer: "Elena L.",
-    duration: "45 min.",
-    price: "10 €",
-    oldPrice: "15 €",
-    badge: "−33%",
-  },
-  {
-    category: "ASMENINĖ",
-    title: "Asmeninė treniruotė",
-    description: "Trenerio dėmesys tavo tikslams, technikai ir individualiam planui.",
-    trainer: "Jonas J.",
-    duration: "60 min.",
-    price: "25 €",
-    oldPrice: "30 €",
-    badge: "−17%",
-  },
-];
 
-export default function OffersPage() {
+export default async function OffersPage() {
+
+  const user = await getUser();
+
+  if (!user) notFound();
+
+  const recommendations = await getUserRecommendations(user.id);
+  console.log(recommendations)
   return (
     <main className={styles.page}>
 
@@ -64,31 +32,40 @@ export default function OffersPage() {
         </div>
 
         <div className={styles.offerGrid}>
-          {offers.map((offer) => (
-            <article className={styles.card} key={offer.title}>
-              <div className={styles.cardTop}>
-                <span className={styles.category}>{offer.category}</span>
-                <span className={styles.badge}>{offer.badge}</span>
-              </div>
+          {recommendations.length === 0 ? (
+            <p className={styles.description}>
+              Šiuo metu pasiūlymų neturime. Užsukite vėliau!
+            </p>
+          ) : (
+            recommendations.map((offer) => (
+              <article className={styles.card} key={offer.id_Treniruote}>
+                <h2>{offer.pavadinimas}</h2>
 
-              <h2>{offer.title}</h2>
-              <p className={styles.description}>{offer.description}</p>
+                <p>{offer.aprasymas}</p>
 
-              <div className={styles.details}>
-                <span>◉ Treneris: {offer.trainer}</span>
-                <span>◷ Trukmė: {offer.duration}</span>
-              </div>
+                <p>Treneris: {offer.trenerio_vardas} {offer.trenerio_pavarde}</p>
 
-              <div className={styles.priceRow}>
-                <strong>{offer.price}</strong>
-                <del>{offer.oldPrice}</del>
-              </div>
+                <p>
+                  Pradžia: {new Date(offer.pradzia).toLocaleString("lt-LT")}
+                </p>
 
-              <Link href="" className={styles.button}>
-                Registruotis →
-              </Link>
-            </article>
-          ))}
+                <p>
+                  Pabaiga: {new Date(offer.pabaiga).toLocaleString("lt-LT")}
+                </p>
+
+                <p>Treniruočių salė: {offer.sale}</p>
+
+                <p>Kaina: {offer.kaina ?? "Nenurodyta"} €</p>
+
+                <Link
+                  href={`/treniruotes/${offer.id_Treniruote}`}
+                  className={styles.button}
+                >
+                  Registruotis →
+                </Link>
+              </article>
+            ))
+          )}
         </div>
       </section>
     </main>
