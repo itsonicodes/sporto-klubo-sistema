@@ -9,6 +9,7 @@ import styles from "./profile.module.css";
 type Profile = { firstName: string; lastName: string; email: string; phone: string; birthDate: string };
 type Questionnaire = { time: string; workout: string; frequency: number; comment: string };
 type Membership = { name: string; endDate: string; status: string };
+type SavedPaymentMethod = { id: number; cardholder: string; lastFour: string; expiry: string; isDefault: boolean; isActive: boolean };
 const profileFields = [
   { name: "firstName", label: "Vardas", type: "text", autoComplete: "given-name" },
   { name: "lastName", label: "Pavardė", type: "text", autoComplete: "family-name" },
@@ -31,6 +32,14 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [savingQuestionnaire, setSavingQuestionnaire] = useState(false);
+  const [showPaymentMethodForm, setShowPaymentMethodForm] = useState(false);
+  const [paymentMethodMessage, setPaymentMethodMessage] = useState("");
+  const [savingPaymentMethod, setSavingPaymentMethod] = useState(false);
+  const [showSavedPaymentMethods, setShowSavedPaymentMethods] = useState(false);
+  const [savedPaymentMethods, setSavedPaymentMethods] = useState<SavedPaymentMethod[]>([]);
+  const [savedPaymentMethodsMessage, setSavedPaymentMethodsMessage] = useState("");
+  const [loadingPaymentMethods, setLoadingPaymentMethods] = useState(false);
+  const [deletingPaymentMethod, setDeletingPaymentMethod] = useState<number | null>(null);
 
   const fullName = `${savedProfile.firstName} ${savedProfile.lastName}`;
   const initials = `${savedProfile.firstName[0] ?? ""}${savedProfile.lastName[0] ?? ""}`;
@@ -84,6 +93,74 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
     finally { setSavingQuestionnaire(false); }
   }
 
+  async function addPaymentMethod(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setSavingPaymentMethod(true);
+    setPaymentMethodMessage("");
+    try {
+      const response = await fetch("/api/profile/payment-methods", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cardholder: data.get("cardholder"),
+          cardNumber: data.get("cardNumber"),
+          expiry: data.get("expiry"),
+          securityCode: data.get("securityCode"),
+          default: data.get("default") === "on",
+        }),
+      });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (!response.ok) { setPaymentMethodMessage(result.error); return; }
+      form.reset();
+      setShowPaymentMethodForm(false);
+      setPaymentMethodMessage("Kortelė išsaugota.");
+    } catch {
+      setPaymentMethodMessage("Nepavyko susisiekti su serveriu.");
+    } finally {
+      setSavingPaymentMethod(false);
+    }
+  }
+
+  async function loadPaymentMethods() {
+    setLoadingPaymentMethods(true);
+    setSavedPaymentMethodsMessage("");
+    try {
+      const response = await fetch("/api/profile/payment-methods", { cache: "no-store" });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (!response.ok) { setSavedPaymentMethodsMessage(result.error); return; }
+      setSavedPaymentMethods(result.paymentMethods);
+    } catch {
+      setSavedPaymentMethodsMessage("Nepavyko susisiekti su serveriu.");
+    } finally {
+      setLoadingPaymentMethods(false);
+    }
+  }
+
+  async function deletePaymentMethod(id: number) {
+    setDeletingPaymentMethod(id);
+    setSavedPaymentMethodsMessage("");
+    try {
+      const response = await fetch("/api/profile/payment-methods", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const result = await response.json();
+      if (response.status === 401) { router.replace("/login"); return; }
+      if (!response.ok) { setSavedPaymentMethodsMessage(result.error); return; }
+      setSavedPaymentMethods((methods) => methods.filter((method) => method.id !== id));
+      setSavedPaymentMethodsMessage("Mokėjimo būdas ištrintas.");
+    } catch {
+      setSavedPaymentMethodsMessage("Nepavyko susisiekti su serveriu.");
+    } finally {
+      setDeletingPaymentMethod(null);
+    }
+  }
+
   return (
     <div className={dashboard.page}>
       <header className={dashboard.header}>
@@ -133,7 +210,7 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
             }
           </div>
 
-          <p className={styles.profileMessage}>Narystės duomenys skaitomi iš duomenų bazės. Mokėjimai, kortelės ir narystės keitimas dar neintegruoti.</p>
+          <p className={styles.profileMessage}>Čia rodoma šiuo metu galiojanti narystė.</p>
           <div className={styles.membershipActions}>
             {membership?.status === "aktyvi" ? (
               <>
@@ -159,8 +236,121 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
                 Peržiūrėti narystes
               </Link>
             )}
+            <Link href="/profile/saskaitos" className={styles.extendButton}>
+              Peržiūrėti sąskaitas
+            </Link>
+            <button
+              className={styles.cardButton}
+              type="button"
+              onClick={() => {
+                setShowSavedPaymentMethods(true);
+                void loadPaymentMethods();
+              }}
+            >
+              Peržiūrėti korteles
+            </button>
+            <button
+              className={`${styles.primary} ${styles.cardButton}`}
+              type="button"
+              onClick={() => {
+                setPaymentMethodMessage("");
+                setShowPaymentMethodForm(true);
+              }}
+            >
+              Pridėti kortelę
+            </button>
           </div>
+          <p className={styles.profileMessage} role="status">{paymentMethodMessage}</p>
         </section>
+
+        {showSavedPaymentMethods && (
+          <div className={styles.modalBackdrop}>
+            <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="saved-payment-methods-title">
+              <div className={styles.modalHeader}>
+                <h2 id="saved-payment-methods-title">Išsaugotos kortelės</h2>
+                <button className={styles.modalClose} type="button" aria-label="Uždaryti" onClick={() => setShowSavedPaymentMethods(false)}>×</button>
+              </div>
+              {loadingPaymentMethods ? (
+                <p role="status">Įkeliama...</p>
+              ) : savedPaymentMethods.length === 0 && !savedPaymentMethodsMessage ? (
+                <p>Išsaugotų kortelių nėra.</p>
+              ) : savedPaymentMethods.length > 0 ? (
+                <div className={styles.cardForm}>
+                  {savedPaymentMethods.map((method) => (
+                    <article className={styles.savedCard} key={method.id}>
+                      <div className={styles.savedCardTop}>
+                        <span className={styles.savedCardBrand}>TESTINĖ KORTELĖ</span>
+                        {method.isDefault && <span className={styles.savedCardBadge}>NUMATYTOJI</span>}
+                      </div>
+                      <strong className={styles.savedCardNumber}>•••• •••• •••• {method.lastFour}</strong>
+                      <div className={styles.savedCardMeta}>
+                        <span>{method.cardholder}</span>
+                        <span>Galioja iki {method.expiry.slice(5, 7)}/{method.expiry.slice(2, 4)}</span>
+                      </div>
+                      {!method.isActive && <span className={styles.savedCardInactive}>Neaktyvi kortelė</span>}
+                      <button
+                        type="button"
+                        disabled={deletingPaymentMethod === method.id}
+                        onClick={() => void deletePaymentMethod(method.id)}
+                      >
+                        {deletingPaymentMethod === method.id ? "Trinama..." : "Ištrinti"}
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+              <p className={styles.cardMessage} role="status">{savedPaymentMethodsMessage}</p>
+              <div className={styles.actions}>
+                <button type="button" onClick={() => {
+                  setShowSavedPaymentMethods(false);
+                  setPaymentMethodMessage("");
+                  setShowPaymentMethodForm(true);
+                }}>
+                  Pridėti kortelę
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {showPaymentMethodForm && (
+          <div className={styles.modalBackdrop}>
+            <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="add-payment-method-title">
+              <div className={styles.modalHeader}>
+                <h2 id="add-payment-method-title">Pridėti kortelę</h2>
+                <button className={styles.modalClose} type="button" aria-label="Uždaryti" onClick={() => setShowPaymentMethodForm(false)}>×</button>
+              </div>
+              <form className={styles.cardForm} onSubmit={addPaymentMethod}>
+                <div className={styles.field}>
+                  <label htmlFor="payment-cardholder">Vardas ir pavardė</label>
+                  <input id="payment-cardholder" name="cardholder" maxLength={255} autoComplete="cc-name" required />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="payment-card-number">Testinės kortelės numeris</label>
+                  <input id="payment-card-number" name="cardNumber" inputMode="numeric" autoComplete="off" maxLength={19} placeholder="4242 4242 4242 4242" required />
+                </div>
+                <div className={styles.cardFormRow}>
+                  <div className={styles.field}>
+                    <label htmlFor="payment-expiry">Galiojimo data</label>
+                    <input id="payment-expiry" name="expiry" type="month" autoComplete="cc-exp" required />
+                  </div>
+                  <div className={styles.field}>
+                    <label htmlFor="payment-security-code">Testinis CVV</label>
+                    <input id="payment-security-code" name="securityCode" inputMode="numeric" autoComplete="off" maxLength={3} placeholder="123" required />
+                  </div>
+                </div>
+                <label>
+                  <input name="default" type="checkbox" />
+                  Nustatyti numatytuoju
+                </label>
+                <p className={styles.cardMessage} role="status">{paymentMethodMessage}</p>
+                <button className={styles.primary} type="submit" disabled={savingPaymentMethod}>
+                  {savingPaymentMethod ? "Saugoma..." : "Išsaugoti kortelę"}
+                </button>
+              </form>
+            </section>
+          </div>
+        )}
 
         <div className={styles.columns}>
           <section className={styles.card} aria-labelledby="details-title">

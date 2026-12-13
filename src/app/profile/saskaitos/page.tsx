@@ -1,8 +1,16 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/auth";
+import { getUserInvoices } from "@/lib/invoice-controller";
 import dashboard from "../../dashboard/dashboard.module.css";
 import styles from "./page.module.css";
 
-export default function InvoicesPage() {
+export default async function InvoicesPage() {
+  const user = await getUser();
+  if (!user) redirect("/login");
+
+  const invoices = await getUserInvoices(user.id);
+
   return (
     <div className={dashboard.page}>
       <header className={dashboard.header}>
@@ -29,24 +37,38 @@ export default function InvoicesPage() {
           <h1 id="invoices-title">Mano sąskaitos</h1>
           <p className={styles.intro}>Visos jūsų sąskaitos.</p>
 
-          <article className={styles.invoice}>
-            <div className={styles.invoiceHeader}>
-              <div>
-                <span className={styles.label}>Sąskaitos numeris</span>
-                <strong>100001</strong>
+          {invoices.length === 0 ? (
+              <p className={styles.empty}>Sąskaitų dar nėra.</p>
+          ) : (
+              <div className={styles.invoiceList}>
+                {invoices.map((invoice) => (
+                  <article className={styles.invoice} key={invoice.id}>
+                    <div className={styles.invoiceHeader}>
+                      <div>
+                        <span className={styles.label}>Sąskaitos numeris</span>
+                        <strong>{invoice.number}</strong>
+                      </div>
+                      <span className={`${styles.status} ${
+                        invoice.statusId === 1 ? styles.statusPaid :
+                        invoice.statusId === 3 ? styles.statusOverdue :
+                        invoice.statusId === 4 ? styles.statusCancelled : ""
+                      }`}>
+                        {invoice.status}
+                      </span>
+                    </div>
+                    <dl className={styles.details}>
+                      <div><dt>Suma</dt><dd>{Number(invoice.amount).toFixed(2)} €</dd></div>
+                      <div><dt>Išrašymo data</dt><dd>{invoice.issueDate}</dd></div>
+                      <div><dt>Terminas</dt><dd>{invoice.dueDate}</dd></div>
+                    </dl>
+                    <div className={styles.description}>
+                      <span className={styles.label}>Aprašymas</span>
+                      <p>{invoice.description ?? "—"}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <span className={styles.status}>neapmokėta</span>
-            </div>
-            <dl className={styles.details}>
-              <div><dt>Suma</dt><dd>29.99 €</dd></div>
-              <div><dt>Išrašymo data</dt><dd>2026-11-01</dd></div>
-              <div><dt>Terminas</dt><dd>2026-11-15</dd></div>
-            </dl>
-            <div className={styles.description}>
-              <span className={styles.label}>Aprašymas</span>
-              <p>PRO narystė</p>
-            </div>
-          </article>
+          )}
         </section>
       </main>
     </div>
