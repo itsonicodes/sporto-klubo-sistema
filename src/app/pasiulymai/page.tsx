@@ -13,7 +13,6 @@ export default async function OffersPage() {
   if (!user) notFound();
 
   const recommendations = await getUserRecommendations(user.id);
-  console.log(recommendations)
   return (
     <main className={styles.page}>
 
