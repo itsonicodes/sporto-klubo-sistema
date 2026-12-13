@@ -128,11 +128,37 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
             </div>
 
             <span className={styles.badge}>{membership?.status ?? "Nėra"}</span>
+            {
+
+            }
           </div>
 
           <p className={styles.profileMessage}>Narystės duomenys skaitomi iš duomenų bazės. Mokėjimai, kortelės ir narystės keitimas dar neintegruoti.</p>
           <div className={styles.membershipActions}>
-            <Link href="/narystes" className={styles.extendButton}>Peržiūrėti narystes</Link>
+            {membership?.status === "aktyvi" ? (
+              <>
+                <Link
+                  href="/narystes/pratesti"
+                  className={styles.extendButton}
+                >
+                  Pratęsti narystę
+                </Link>
+
+                <Link
+                  href="/narystes/nutraukti"
+                  className={styles.cancelMembershipButton}
+                >
+                  Nutraukti narystę
+                </Link>
+              </>
+            ) : (
+              <Link
+                href="/narystes"
+                className={styles.extendButton}
+              >
+                Peržiūrėti narystes
+              </Link>
+            )}
           </div>
         </section>
 
