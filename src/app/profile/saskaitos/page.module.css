@@ -42,6 +42,11 @@
   color: var(--muted);
 }
 
+.invoiceList {
+  display: grid;
+  gap: 1rem;
+}
+
 .invoice {
   padding: 1.25rem;
   border: 1px solid #26344b;
@@ -72,6 +77,29 @@
   color: #ffd86b;
   font-size: 0.7rem;
   font-weight: 700;
+}
+
+.statusPaid {
+  background: #263a29;
+  color: var(--accent);
+}
+
+.statusOverdue {
+  background: #40232b;
+  color: #ff9cae;
+}
+
+.statusCancelled {
+  background: #263247;
+  color: #b8c2cf;
+}
+
+.empty {
+  padding: 1.25rem;
+  border: 1px solid #26344b;
+  border-radius: 0.6rem;
+  background: #091121;
+  color: var(--muted);
 }
 
 .details {
