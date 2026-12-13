@@ -313,6 +313,8 @@
 
 .modal {
   width: min(100%, 30rem);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid #26344b;
   border-radius: 0.75rem;
@@ -349,23 +351,56 @@
 }
 
 .savedCard {
-  padding: 1rem;
-  border: 1px solid #91d41466;
-  border-radius: 0.6rem;
-  background: #091121;
-}
-
-.savedCard div {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid #26344b;
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, #17243a, #0b1322 70%);
+  color: var(--text);
 }
 
-.savedCard strong {
+.savedCardTop,
+.savedCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.savedCardBrand {
+  color: var(--accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.savedCardBadge {
+  color: var(--accent);
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.savedCardNumber {
+  font-size: 1rem;
   letter-spacing: 0.08em;
+}
+
+.savedCardMeta {
+  color: var(--muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.savedCardInactive {
+  color: #ff9cae;
+  font-size: 0.7rem;
 }
 
 .savedCard button {
   justify-self: start;
+  margin-top: 0;
   background: #30202a;
   color: #ff9cae;
 }
@@ -399,7 +434,8 @@
     flex-direction: column;
   }
 
-  .membershipActions a {
+  .membershipActions a,
+  .membershipActions button {
     width: 100%;
     box-sizing: border-box;
   }
