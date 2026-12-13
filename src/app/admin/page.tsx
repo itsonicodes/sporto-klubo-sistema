@@ -1,7 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function AdminPage() {
+  
+  const sendReminders = async () => {
+    if (!confirm("Ar tikrai norite išsiųsti priminimus visiems neapmokėjusiems naudotojams?")) return;
+    
+    try {
+      const res = await fetch("/api/cron/remind-unpaid");
+      const data = await res.json();
+      alert(data.message || "Priminimai sėkmingai išsiųsti!");
+    } catch (error) {
+      alert("Įvyko klaida siunčiant priminimus.");
+    }
+  };
+
   return (
     <main className={styles.page}>
       <div className={styles.container}>
@@ -53,6 +68,14 @@ export default function AdminPage() {
             <p>Peržiūrėkite bendras klubo pajamas ir mokėjimų istoriją.</p>
             <span className={styles.cardLink}>Atidaryti →</span>
           </Link>
+
+          {/* NAUJAS MYGTUKAS PRIMINIMAMS */}
+          <button onClick={sendReminders} className={styles.actionCard} style={{ textAlign: 'left', width: '100%', font: 'inherit', cursor: 'pointer' }}>
+            <span className={styles.icon}>✉️</span>
+            <h2>Siųsti priminimus</h2>
+            <p>Išsiųskite el. laiškus naudotojams, kurių narystė netrukus baigsis.</p>
+            <span className={styles.cardLink}>Paleisti dabar →</span>
+          </button>
         </section>
       </div>
     </main>
