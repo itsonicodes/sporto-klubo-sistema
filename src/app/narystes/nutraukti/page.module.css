@@ -216,7 +216,7 @@
 
 .secondaryButton,
 .dangerButton,
-.extendConfirmButton {
+.extendConfirmButton, .disabledButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -241,6 +241,13 @@
   color: #fff;
 }
 
+:disabled {
+  border: 0;
+  background: gray;
+  color: white;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 .extendConfirmButton {
   background: #91d414;
   color: #172500;

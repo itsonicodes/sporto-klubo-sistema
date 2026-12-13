@@ -1,13 +1,36 @@
-
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import dashboard from "../../dashboard/dashboard.module.css";
 import styles from "./page.module.css";
+import { getUser } from "@/lib/auth";
+import { notFound, redirect } from "next/navigation";
+import { getUserMembership, cancelUserMembership } from "@/lib/membership-controller";
+import { revalidatePath } from "next/cache";
 
-export default function CancelMembershipPage() {
-  const [reason, setReason] = useState("");
+export default async function CancelMembershipPage() {
+  const user = await getUser();
+  if (!user) notFound();
+
+  const userMembership = await getUserMembership(user.id);
+  if (!userMembership) notFound();
+
+  async function handleCancelMembership() {
+    "use server";
+
+    const currentUser = await getUser();
+    if (!currentUser) redirect("/login");
+
+    const success = await cancelUserMembership(
+      userMembership.id_Naudotojo_naryste,
+      currentUser.id
+    );
+
+    if (!success) {
+      throw new Error("Nepavyko nutraukti narystės.");
+    }
+
+    revalidatePath("/profile");
+    redirect("/profile");
+  }
 
   return (
     <div className={dashboard.page}>
@@ -30,46 +53,32 @@ export default function CancelMembershipPage() {
           <div className={styles.membershipBox}>
             <div>
               <span>Dabartinė narystė</span>
-              <strong>PRO narystė</strong>
+              <strong>{userMembership.narystes_pavadinimas}</strong>
             </div>
+
             <div>
               <span>Galioja iki</span>
-              <strong>2026-12-01</strong>
+              <strong>{userMembership.pabaigos_data}</strong>
             </div>
+
             <div>
               <span>Statusas</span>
-              <strong className={styles.activeStatus}>Aktyvi</strong>
+              <strong className={styles.activeStatus}>
+                {userMembership.busena}
+              </strong>
             </div>
           </div>
 
-          <label className={styles.formLabel} htmlFor="reason">
-            Kodėl norite nutraukti narystę?
-          </label>
-
-          <select
-            id="reason"
-            className={styles.select}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          >
-            <option value="">Pasirinkite priežastį</option>
-            <option value="price">Per didelė kaina</option>
-            <option value="time">Trūksta laiko sportuoti</option>
-            <option value="location">Pasikeitė gyvenamoji vieta</option>
-            <option value="other">Kita priežastis</option>
-          </select>
-
           <div className={styles.actions}>
-            <Link href="/profile" className={styles.secondaryButton}>
-              Palikti narystę
-            </Link>
-
-            <button
-              type="button"
-              className={styles.dangerButton}
-            >
-              Patvirtinti nutraukimą
-            </button>
+            <form action={handleCancelMembership}>
+              <button
+                type="submit"
+                className={styles.dangerButton}
+                disabled={userMembership.narystes_busena !== 1}
+              >
+                Patvirtinti nutraukimą
+              </button>
+            </form>
           </div>
         </section>
       </main>
