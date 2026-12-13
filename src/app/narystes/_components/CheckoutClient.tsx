@@ -2,41 +2,47 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useState } from "react";
-import styles from "./page.module.css";
+import styles from "../[slug]/[duration]/isigyti/page.module.css";
+import { getPrice } from "@/lib/pricing";
 
-const memberships = {
-  basic: { name: "Basic", price: 29 },
-  premium: { name: "Premium", price: 49 },
-  pro: { name: "Pro", price: 79 },
-};
+type Duration = "monthly" | "yearly";
 
-export default function CheckoutPage() {
-  const params = useParams<{ slug: string }>();
-  const membership =
-    memberships[params.slug as keyof typeof memberships];
+interface Props {
+  membership: {
+    id_Naryste: number;
+    pavadinimas: string;
+    kaina: number;
+  };
+  duration: Duration;
+}
 
+export default function CheckoutClient({
+  membership,
+  duration,
+}: Props) {
   const [method, setMethod] = useState("card");
 
-  if (!membership) {
-    return <main className={styles.page}>Narystė nerasta.</main>;
-  }
+  const price = getPrice(membership.kaina, duration);
+
+  const membershipUrl =
+    `/narystes/${membership.id_Naryste}/${duration}`;
 
   return (
     <main className={styles.page}>
       <div className={styles.container}>
-        <Link
-          href={`/narystes/${params.slug}`}
-          className={styles.backLink}
-        >
+        <Link href={membershipUrl} className={styles.backLink}>
           ← Grįžti į narystę
         </Link>
 
         <div className={styles.checkoutGrid}>
           <section className={styles.paymentPanel}>
-            <span className={styles.eyebrow}>SAUGUS ATSISKAITYMAS</span>
+            <span className={styles.eyebrow}>
+              SAUGUS ATSISKAITYMAS
+            </span>
+
             <h1>Narystės apmokėjimas</h1>
+
             <p className={styles.subtitle}>
               Užpildyk informaciją ir užbaik narystės įsigijimą.
             </p>
@@ -72,7 +78,11 @@ export default function CheckoutPage() {
             <div className={styles.methods}>
               <button
                 type="button"
-                className={method === "card" ? styles.selectedMethod : styles.method}
+                className={
+                  method === "card"
+                    ? styles.selectedMethod
+                    : styles.method
+                }
                 onClick={() => setMethod("card")}
               >
                 <span>▣</span>
@@ -81,7 +91,11 @@ export default function CheckoutPage() {
 
               <button
                 type="button"
-                className={method === "bank" ? styles.selectedMethod : styles.method}
+                className={
+                  method === "bank"
+                    ? styles.selectedMethod
+                    : styles.method
+                }
                 onClick={() => setMethod("bank")}
               >
                 <span>▤</span>
@@ -116,7 +130,9 @@ export default function CheckoutPage() {
                 <label>
                   Pasirink banką
                   <select defaultValue="">
-                    <option value="" disabled>Pasirink banką</option>
+                    <option value="" disabled>
+                      Pasirink banką
+                    </option>
                     <option>Swedbank</option>
                     <option>SEB</option>
                     <option>Artea</option>
@@ -126,40 +142,37 @@ export default function CheckoutPage() {
                 </label>
               </div>
             )}
-
           </section>
 
           <aside className={styles.summaryPanel}>
-            <span className={styles.eyebrow}>UŽSAKYMO SUVESTINĖ</span>
+            <span className={styles.eyebrow}>
+              UŽSAKYMO SUVESTINĖ
+            </span>
+
             <div className={styles.summaryLine}>
               <span>Narystės trukmė</span>
-              <strong>1 mėnuo</strong>
+              <strong>
+                {duration === "yearly" ? "12 mėnesių" : "1 mėnuo"}
+              </strong>
             </div>
 
             <div className={styles.summaryLine}>
               <span>Pasirinktas planas</span>
-              <strong>{membership.name}</strong>
+              <strong>{membership.pavadinimas}</strong>
             </div>
 
             <div className={styles.summaryTotal}>
               <span>Iš viso mokėti</span>
-              <strong>€{membership.price.toFixed(2)}</strong>
+              <strong>€{price.toFixed(2)}</strong>
             </div>
 
-            <button
-              type="button"
-              className={styles.payButton}
-            >
-              Apmokėti €{membership.price.toFixed(2)} →
+            <button type="button" className={styles.payButton}>
+              Apmokėti €{price.toFixed(2)} →
             </button>
 
-            <Link
-              href={`/narystes/${params.slug}`}
-              className={styles.cancelLink}
-            >
+            <Link href={membershipUrl} className={styles.cancelLink}>
               Atšaukti užsakymą
             </Link>
-
           </aside>
         </div>
       </div>
