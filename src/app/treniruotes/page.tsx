@@ -36,6 +36,24 @@ export default async function TreniruotesPage() {
     types = typeRows.map(row => ({ id: Number(row.id), name: row.name }));
   }
 
+
+let registeredIds: number[] = [];
+
+if (!isTrainer) {
+  const [registeredRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT DISTINCT ti.fk_Treniruotė AS id
+     FROM Tvarkarascio_irasai ti
+     JOIN Tvarkarasciai tv
+       ON tv.id_Tvarkarastis = ti.fk_Tvarkarastis
+     WHERE tv.fk_Naudotojas = ?
+       AND ti.busena = 1`,
+    [user.id]
+  );
+
+  registeredIds = registeredRows.map(row => Number(row.id));
+}
+
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -47,7 +65,7 @@ export default async function TreniruotesPage() {
       <main className={styles.main}>
         <h1>Treniruotės ir programos</h1>
         <p className={styles.subtitle}>{isTrainer ? 'Kurkite ir valdykite savo treniruotes.' : 'Peržiūrėkite trenerių sukurtas treniruotes.'}</p>
-        <TrainingList trainings={trainings} types={types} isTrainer={isTrainer} />
+        <TrainingList trainings={trainings} types={types} isTrainer={isTrainer} registeredIds={registeredIds}/>
         {!isTrainer && (
           <section className={styles.demoSection}>
             <h2>Pavyzdinės programos</h2>

@@ -14,9 +14,13 @@ export type TrainingType = { id: number; name: string };
 const displayDate = (value: string) => value.slice(0, 16).replace('T', ' ');
 const priceFormat = new Intl.NumberFormat('lt-LT', { style: 'currency', currency: 'EUR' });
 
-export default function TrainingList({ trainings, types, isTrainer }: {
-  trainings: Training[]; types: TrainingType[]; isTrainer: boolean;
+export default function TrainingList({ trainings, types, isTrainer, registeredIds }: {
+  trainings: Training[];
+  types: TrainingType[];
+  isTrainer: boolean;
+  registeredIds: number[];
 }) {
+  const [registered, setRegistered] = useState<number[]>(registeredIds);
   const router = useRouter();
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,6 +66,38 @@ export default function TrainingList({ trainings, types, isTrainer }: {
     if (pending) return;
     if (await mutate('PATCH', { id })) setConfirmId(null);
   }
+
+  async function register(id: number) {
+  if (pending) return;
+
+  setBusy(true);
+  setError('');
+  setMessage('');
+
+  try {
+    const response = await fetch('/api/treniruotes/registruotis', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Registracija nepavyko.');
+    }
+
+    setRegistered(prev => [...prev, id]);
+    setMessage(data.message);
+
+    startTransition(() => router.refresh());
+
+  } catch (e) {
+    setError(e instanceof Error ? e.message : 'Nepavyko susisiekti su serveriu.');
+  } finally {
+    setBusy(false);
+  }
+}
 
   return (
     <>
@@ -114,8 +150,30 @@ export default function TrainingList({ trainings, types, isTrainer }: {
               <div><dt>Kaina</dt><dd>{training.kaina === null ? 'Nenurodyta' : priceFormat.format(training.kaina)}</dd></div>
             </dl>
             <div className={styles.cardFooter}>
-              <span className={styles.trainer}><span className={styles.avatar}>{training.treneris.split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('')}</span>{training.treneris}</span>
+              <span className={styles.trainer}>
+                <span className={styles.avatar}>{training.treneris.split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('')}
+                  </span>
+                  {training.treneris}
+                  </span>
             </div>
+            {!isTrainer && !training.atsaukta && (
+  registered.includes(training.id) ? (
+    <button
+      className={styles.secondaryButton}
+      disabled
+    >
+      ✓ Užsiregistravote
+    </button>
+  ) : (
+    <button
+      className={styles.primaryButton}
+      disabled={pending}
+      onClick={() => register(training.id)}
+    >
+      {pending ? 'Registruojama…' : 'Registruotis'}
+    </button>
+  )
+)}
             {isTrainer && training.mano && !training.atsaukta && (
               confirmId === training.id ? (
                 <div className={styles.confirmBox}>

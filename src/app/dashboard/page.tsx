@@ -3,6 +3,7 @@ import { getUser, ROLE } from "@/lib/auth";
 import LogoutButton from "./LogoutButton";
 import Link from "next/link";
 import styles from "./dashboard.module.css";
+import GenerateScheduleButton from "./GenerateScheduleButton";
 
 const features = [
   {
@@ -198,7 +199,7 @@ export default async function DashboardPage() {
             </div>
             <div className={styles.bannerActions}>
               <Link className={styles.button} href="/narystes">Pasirinkti narystę</Link>
-              <Link className={styles.secondaryButton} href="/tvarkarastis">Sukurti tvarkarastį pagal anketą</Link>
+              <GenerateScheduleButton />
             </div>
           </div>
         </section>
