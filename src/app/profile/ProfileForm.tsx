@@ -116,7 +116,7 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
       if (!response.ok) { setPaymentMethodMessage(result.error); return; }
       form.reset();
       setShowPaymentMethodForm(false);
-      setPaymentMethodMessage("Kortelė išsaugota.");
+      setPaymentMethodMessage("Kortelė sėkmingai pridėta.");
     } catch {
       setPaymentMethodMessage("Nepavyko susisiekti su serveriu.");
     } finally {
@@ -260,7 +260,11 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
               Pridėti kortelę
             </button>
           </div>
-          <p className={styles.profileMessage} role="status">{paymentMethodMessage}</p>
+          {paymentMethodMessage && (
+            <p className={styles.paymentMethodMessage} role="status" aria-live="polite">
+              {paymentMethodMessage}
+            </p>
+          )}
         </section>
 
         {showSavedPaymentMethods && (
