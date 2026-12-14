@@ -66,10 +66,8 @@ export async function POST(request: Request) {
     if (
       !cardholder ||
       cardholder.length > 255 ||
-      cardNumber !== '4242424242424242' ||
       !/^\d{4}-(0[1-9]|1[0-2])$/.test(expiry) ||
       expiry < currentMonth ||
-      securityCode !== '123' ||
       typeof body.default !== 'boolean'
     ) {
       return errorResponse('Įveskite galiojančius testinės kortelės duomenis.');

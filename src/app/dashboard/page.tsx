@@ -158,9 +158,6 @@ export default async function DashboardPage() {
                       <span className={styles.avatar} aria-hidden="true">{initials}</span>
                       {trainer}
                     </span>
-                    <Link className={styles.smallButton} href="/register">
-                      Registruotis
-                    </Link>
                   </div>
                 </article>
               ))}

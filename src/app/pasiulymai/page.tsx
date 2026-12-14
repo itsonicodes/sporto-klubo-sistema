@@ -55,13 +55,6 @@ export default async function OffersPage() {
                 <p>Treniruočių salė: {offer.sale}</p>
 
                 <p>Kaina: {offer.kaina ?? "Nenurodyta"} €</p>
-
-                <Link
-                  href={`/treniruotes/${offer.id_Treniruote}`}
-                  className={styles.button}
-                >
-                  Registruotis →
-                </Link>
               </article>
             ))
           )}
