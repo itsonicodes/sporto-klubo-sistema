@@ -409,11 +409,25 @@
   font-size: 0.7rem;
 }
 
-.savedCard button {
+.savedCardActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.savedCardActions button {
   justify-self: start;
   margin-top: 0;
   background: #30202a;
   color: #ff9cae;
+}
+
+.savedCardActions .cancelDeleteButton {
+  background: #242d40;
+  color: var(--text);
 }
 
 .cardMessage {

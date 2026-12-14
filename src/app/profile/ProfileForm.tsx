@@ -18,9 +18,10 @@ const profileFields = [
   { name: "birthDate", label: "Gimimo data", type: "date", autoComplete: "bday" },
 ] as const;
 
-export default function ProfileForm({ initialProfile, roleName, registeredAt, membership, questionnaire, demo }: {
+export default function ProfileForm({ initialProfile, roleName, registeredAt, membership, questionnaire, demo, membershipPaymentSuccess }: {
   initialProfile: Profile; roleName: string; registeredAt: string;
   membership: Membership | null; questionnaire: Questionnaire | null; demo: boolean;
+  membershipPaymentSuccess: boolean;
 }) {
   const router = useRouter();
   const [savedProfile, setSavedProfile] = useState(initialProfile);
@@ -40,6 +41,7 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
   const [savedPaymentMethodsMessage, setSavedPaymentMethodsMessage] = useState("");
   const [loadingPaymentMethods, setLoadingPaymentMethods] = useState(false);
   const [deletingPaymentMethod, setDeletingPaymentMethod] = useState<number | null>(null);
+  const [confirmDeletePaymentMethod, setConfirmDeletePaymentMethod] = useState<number | null>(null);
 
   const fullName = `${savedProfile.firstName} ${savedProfile.lastName}`;
   const initials = `${savedProfile.firstName[0] ?? ""}${savedProfile.lastName[0] ?? ""}`;
@@ -153,6 +155,7 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
       if (response.status === 401) { router.replace("/login"); return; }
       if (!response.ok) { setSavedPaymentMethodsMessage(result.error); return; }
       setSavedPaymentMethods((methods) => methods.filter((method) => method.id !== id));
+      setConfirmDeletePaymentMethod(null);
       setSavedPaymentMethodsMessage("Mokėjimo būdas ištrintas.");
     } catch {
       setSavedPaymentMethodsMessage("Nepavyko susisiekti su serveriu.");
@@ -188,6 +191,12 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
             <p className={styles.memberSince}>Registracijos data: {registeredAt}</p>
           </div>
         </section>
+
+        {membershipPaymentSuccess && (
+          <p className={styles.paymentMethodMessage} role="status" aria-live="polite">
+            Narystė aktyvuota sėkmingai.
+          </p>
+        )}
 
         <section className={`${styles.card} ${styles.membershipManagement}`}>
           <p className={styles.eyebrow}>● NARYSTĖS VALDYMAS</p>
@@ -292,13 +301,38 @@ export default function ProfileForm({ initialProfile, roleName, registeredAt, me
                         <span>Galioja iki {method.expiry.slice(5, 7)}/{method.expiry.slice(2, 4)}</span>
                       </div>
                       {!method.isActive && <span className={styles.savedCardInactive}>Neaktyvi kortelė</span>}
-                      <button
-                        type="button"
-                        disabled={deletingPaymentMethod === method.id}
-                        onClick={() => void deletePaymentMethod(method.id)}
-                      >
-                        {deletingPaymentMethod === method.id ? "Trinama..." : "Ištrinti"}
-                      </button>
+                      <div className={styles.savedCardActions}>
+                        {confirmDeletePaymentMethod === method.id ? (
+                          <>
+                            <span>Ar tikrai ištrinti kortelę?</span>
+                            <button
+                              type="button"
+                              disabled={deletingPaymentMethod === method.id}
+                              onClick={() => void deletePaymentMethod(method.id)}
+                            >
+                              {deletingPaymentMethod === method.id ? "Trinama..." : "Taip, ištrinti"}
+                            </button>
+                            <button
+                              className={styles.cancelDeleteButton}
+                              type="button"
+                              disabled={deletingPaymentMethod === method.id}
+                              onClick={() => setConfirmDeletePaymentMethod(null)}
+                            >
+                              Atšaukti
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSavedPaymentMethodsMessage("");
+                              setConfirmDeletePaymentMethod(method.id);
+                            }}
+                          >
+                            Ištrinti
+                          </button>
+                        )}
+                      </div>
                     </article>
                   ))}
                 </div>

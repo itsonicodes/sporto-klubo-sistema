@@ -125,8 +125,7 @@ export default function CheckoutClient({
       }
       if (response.ok) {
         setPaymentComplete(true);
-        router.replace("/profile");
-        router.refresh();
+        router.replace("/profile?purchase=success");
       } else {
         setMessage(result.message ?? result.error);
       }
